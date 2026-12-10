@@ -1,0 +1,28 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
+
+export default function AdminSchedulePage() {
+  const [settings, setSettings] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { fetch("/api/admin/settings").then(r => r.json()).then(d => { setSettings(d.settings); setLoading(false); }); }, []);
+  const save = async () => { await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) }); setSaved(true); setTimeout(() => setSaved(false), 2000); };
+  if (loading || !settings) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  return (
+    <div className="mx-auto max-w-2xl p-4 md:p-6">
+      <h1 className="text-2xl font-black text-brand-ink">Opening Hours & Schedule</h1>
+      <div className="mt-4 rounded-3xl bg-white p-5 shadow-sm border border-gray-100">
+        <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={settings.is_open !== "0"} onChange={e => setSettings({ ...settings, is_open: e.target.checked ? "1" : "0" })} /> Business is OPEN for orders</label>
+        <p className="mt-1 text-xs text-gray-500">When closed, customers see a professional closed message but can still browse the menu.</p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div><label className="text-xs font-bold text-gray-500">Opening time</label><input type="time" value={settings.opening_time} onChange={e => setSettings({ ...settings, opening_time: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" /></div>
+          <div><label className="text-xs font-bold text-gray-500">Closing time</label><input type="time" value={settings.closing_time} onChange={e => setSettings({ ...settings, closing_time: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" /></div>
+        </div>
+        <div className="mt-4"><label className="text-xs font-bold text-gray-500">Order preparation message</label><input value={settings.prep_message} onChange={e => setSettings({ ...settings, prep_message: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" /></div>
+        <p className="mt-4 text-xs text-gray-500">Tip: Use Menu → Products to set per-product availability windows and out-of-stock toggles.</p>
+        <button onClick={save} className="mt-4 w-full rounded-full bg-brand-red py-3.5 text-sm font-bold text-white">{saved ? "Saved ✓" : "Save Schedule"}</button>
+      </div>
+    </div>
+  );
+}
