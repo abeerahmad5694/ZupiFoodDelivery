@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { seedIfEmpty } from "@/lib/seed";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { OrderPoller } from "@/components/admin/order-poller";
+import { PasswordGate } from "@/components/admin/password-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
   await seedIfEmpty();
   const admin = await requireAdmin();
   if (!admin) redirect("/admin/login");
-  if (admin.mustChangePassword === 1) redirect("/admin/settings?change=1");
+  const mustChange = admin.mustChangePassword === 1;
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="sticky top-0 z-40 border-b border-gray-100 bg-white md:hidden">
@@ -32,7 +33,9 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
         <AdminSidebar />
       </div>
       <div className="md:pl-64">
-        <OrderPoller>{children}</OrderPoller>
+        <OrderPoller>
+          <PasswordGate mustChange={mustChange}>{children}</PasswordGate>
+        </OrderPoller>
       </div>
     </div>
   );
