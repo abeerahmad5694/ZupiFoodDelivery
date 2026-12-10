@@ -49,3 +49,22 @@ export function whatsappLink(message?: string) {
   const text = message || "Assalam-o-Alaikum Zupi! I need help with my order.";
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
+
+
+// Right-size + modern-format images (Unsplash serves WebP/AVIF via auto=format).
+// Cuts image weight dramatically on mobile vs the raw w=800 URLs stored in the DB.
+const FALLBACK_IMG = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70&auto=format&fit=crop";
+export function imgSrc(url: string | null | undefined, w = 400): string {
+  if (!url) return FALLBACK_IMG;
+  if (!url.includes("images.unsplash.com")) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set("w", String(w));
+    u.searchParams.set("q", "70");
+    u.searchParams.set("auto", "format");
+    u.searchParams.set("fit", "crop");
+    return u.toString();
+  } catch {
+    return url;
+  }
+}

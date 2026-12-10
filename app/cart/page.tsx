@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingCart, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR , imgSrc } from "@/lib/utils";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 
 export default function CartPage() {
@@ -27,7 +27,7 @@ export default function CartPage() {
         {items.map(it => (
           <div key={it.key} className="flex gap-3 rounded-3xl bg-white p-3 shadow-sm border border-gray-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={it.image || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80"} alt={it.name} className="h-20 w-20 shrink-0 rounded-2xl object-cover" />
+            <img src={imgSrc(it.image, 200)} alt={it.name} className="h-20 w-20 shrink-0 rounded-2xl object-cover" loading="lazy" decoding="async" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold text-brand-ink">{it.name}</p>
               {it.sizeName && <p className="text-xs text-gray-500">Size: {it.sizeName}</p>}

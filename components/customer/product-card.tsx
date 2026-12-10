@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { Plus, Clock } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, imgSrc } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 
 export type ProductCardData = {
@@ -13,24 +14,25 @@ export type ProductCardData = {
 
 export function ProductCard({ product, layout = "standard" }: { product: ProductCardData; layout?: string }) {
   const { add } = useCart();
+  const router = useRouter();
   const out = product.isOutOfStock === 1 || product.isAvailable === 0;
   const price = product.promoPricePaisa || product.basePricePaisa;
   const quickAdd = () => {
     if (out) return;
     if (product.sizes && product.sizes.length > 0) {
-      window.location.href = `/product/${product.slug}`;
+      router.push(`/product/${product.slug}`); // client-side nav — instant, no white flash
       return;
     }
     add({ productId: product.id, dealId: null, name: product.name, image: product.imageUrl || "", sizeName: "", extras: [], unitPricePaisa: price, quantity: 1 });
   };
-  const img = product.imageUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80";
+  const img = imgSrc(product.imageUrl, 400);
   if (layout === "large") {
     return (
       <div className="group overflow-hidden rounded-3xl bg-white shadow-sm border border-gray-100">
         <Link href={`/product/${product.slug}`} className="block">
           <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
+            <img src={img} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" decoding="async" />
             {product.isFeatured === 1 && <span className="absolute left-3 top-3 rounded-full bg-brand-red px-2.5 py-1 text-[11px] font-bold text-white">FEATURED</span>}
             {out && <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-bold text-white">Out of Stock</span>}
           </div>
@@ -52,7 +54,7 @@ export function ProductCard({ product, layout = "standard" }: { product: Product
       <Link href={`/product/${product.slug}`} className="block">
         <div className="relative aspect-square overflow-hidden bg-gray-100">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
+          <img src={img} alt={product.name} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" decoding="async" />
           {product.isFeatured === 1 && <span className="absolute left-2 top-2 rounded-full bg-brand-red px-2 py-0.5 text-[10px] font-bold text-white">FEATURED</span>}
           {out && <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-bold text-white">Out of Stock</span>}
           <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-green-700">FREE DELIVERY</span>

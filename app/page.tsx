@@ -5,7 +5,7 @@ import { categories, products, productSizes, productAddons, deals, dealItems, ba
 import { eq, asc } from "drizzle-orm";
 import { seedIfEmpty } from "@/lib/seed";
 import { getAllSettings } from "@/lib/settings";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, imgSrc } from "@/lib/utils";
 import { fuzzyFilter } from "@/lib/search";
 import { ProductCard } from "@/components/customer/product-card";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -69,7 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams?: { q?: 
             {bannerRows.map(b => (
               <Link key={b.id} href={b.linkUrl || "/menu"} className="group relative overflow-hidden rounded-3xl bg-brand-ink">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={b.imageUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80"} alt={b.title} className="h-40 w-full object-cover opacity-70 transition group-hover:scale-105 md:h-48" loading="lazy" />
+                <img src={imgSrc(b.imageUrl, 900)} alt={b.title} className="h-40 w-full object-cover opacity-70 transition group-hover:scale-105 md:h-48" loading="lazy" decoding="async" />
                 <div className="absolute inset-0 flex flex-col justify-end p-5">
                   <h2 className="text-lg font-black text-white md:text-xl">{b.title}</h2>
                   <p className="text-xs text-white/80 md:text-sm">{b.subtitle}</p>
@@ -92,7 +92,7 @@ export default async function HomePage({ searchParams }: { searchParams?: { q?: 
               <Link key={c.id} href={`/category/${c.slug}`} className="flex w-24 shrink-0 flex-col items-center gap-2">
                 <span className="h-20 w-20 overflow-hidden rounded-full border-4 border-white bg-gray-100 shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.imageUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80"} alt={c.name} className="h-full w-full object-cover" loading="lazy" />
+                  <img src={imgSrc(c.imageUrl, 240)} alt={c.name} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                 </span>
                 <span className="text-center text-xs font-bold text-brand-ink">{c.name}</span>
               </Link>
@@ -115,7 +115,7 @@ export default async function HomePage({ searchParams }: { searchParams?: { q?: 
                 <Link key={d.id} href="/deals" className="group overflow-hidden rounded-3xl bg-white shadow-sm border border-gray-100">
                   <div className="relative h-36 overflow-hidden bg-gray-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={d.imageUrl || "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=800&q=80"} alt={d.name} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
+                    <img src={imgSrc(d.imageUrl, 500)} alt={d.name} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" decoding="async" />
                     {savings > 0 && <span className="absolute left-3 top-3 rounded-full bg-green-600 px-2.5 py-1 text-[11px] font-bold text-white">SAVE {formatPKR(savings)}</span>}
                     <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-sm font-black text-brand-red">{formatPKR(d.dealPricePaisa)}</span>
                   </div>
