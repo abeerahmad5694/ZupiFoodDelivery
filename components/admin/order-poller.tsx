@@ -1,0 +1,100 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+// Polls for new orders every 5s, plays sound + browser notification + shows alert banner.
+export function OrderPoller({ children }: { children: React.ReactNode }) {
+  const [pending, setPending] = useState(0);
+  const [alert, setAlert] = useState<string | null>(null);
+  const [soundOn, setSoundOn] = useState(true);
+  const [volume, setVolume] = useState(0.7);
+  const [audioReady, setAudioReady] = useState(false);
+  const lastId = useRef<number | null>(null);
+  const audioRef = useRef<AudioContext | null>(null);
+
+  const playSound = () => {
+    if (!soundOn) return;
+    try {
+      if (!audioRef.current) audioRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const ctx = audioRef.current;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = 880; gain.gain.value = volume;
+      osc.start(); osc.stop(ctx.currentTime + 0.35);
+      const osc2 = ctx.createOscillator(); const g2 = ctx.createGain();
+      osc2.connect(g2); g2.connect(ctx.destination);
+      osc2.frequency.value = 1174; g2.gain.value = volume;
+      osc2.start(ctx.currentTime + 0.4); osc2.stop(ctx.currentTime + 0.75);
+    } catch {}
+  };
+
+  const notify = (title: string, body: string) => {
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(title, { body }); } catch {}
+    }
+  };
+
+  useEffect(() => {
+    let alive = true;
+    const poll = async () => {
+      try {
+        const res = await fetch("/api/admin/orders/poll");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!alive) return;
+        setPending(data.pending || 0);
+        const latest = data.latest;
+        if (latest) {
+          if (lastId.current === null) lastId.current = latest.id;
+          else if (latest.id > lastId.current) {
+            lastId.current = latest.id;
+            setAlert(`New order ${latest.orderNumber} — ${latest.phone}`);
+            playSound();
+            notify("Zupi: New Order!", `${latest.orderNumber} from ${latest.phone}`);
+            setTimeout(() => setAlert(null), 8000);
+          }
+        }
+      } catch {}
+    };
+    poll();
+    const t = setInterval(poll, 5000);
+    return () => { alive = false; clearInterval(t); };
+  }, [soundOn, volume]);
+
+  const enableSound = () => {
+    try {
+      if (!audioRef.current) audioRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioRef.current.resume();
+      setAudioReady(true);
+      playSound();
+    } catch {}
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  };
+
+  return (
+    <div>
+      {alert && (
+        <div className="sticky top-0 z-30 bg-brand-red px-4 py-3 text-center text-sm font-bold text-white shadow-lg">
+          🔔 {alert}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-white px-4 py-2 text-xs">
+        <span className="font-bold text-gray-500">Notifications:</span>
+        {!audioReady ? (
+          <button onClick={enableSound} className="rounded-full bg-green-600 px-3 py-1.5 font-bold text-white">🔊 Enable Sound</button>
+        ) : (
+          <span className="font-bold text-green-600">Sound enabled ✓</span>
+        )}
+        <label className="flex items-center gap-1 font-semibold text-gray-500">
+          <input type="checkbox" checked={soundOn} onChange={e => setSoundOn(e.target.checked)} /> Sound
+        </label>
+        <label className="flex items-center gap-1 font-semibold text-gray-500">
+          Volume <input type="range" min={0} max={1} step={0.1} value={volume} onChange={e => setVolume(Number(e.target.value))} className="w-20" />
+        </label>
+        <button onClick={playSound} className="rounded-full border border-gray-200 px-3 py-1.5 font-bold">Test</button>
+        <span className="ml-auto font-bold text-gray-400">Pending: {pending}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
