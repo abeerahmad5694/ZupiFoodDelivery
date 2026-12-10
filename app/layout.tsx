@@ -22,12 +22,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CartProvider>
           <CustomerHeader announcement={announcement} />
           <main className="min-h-screen pb-24 md:pb-10">{children}</main>
-          <footer className="border-t border-gray-100 bg-white">
+          <footer className="border-t-2 border-brand-gold/40 bg-brand-ink text-white">
             <div className="mx-auto max-w-6xl px-4 py-8 text-center">
-              <p className="text-sm font-black text-brand-ink">Zupi — FREE DELIVERY ON EVERY ORDER</p>
-              <p className="mt-1 text-xs text-gray-500">Your favourite snacks, delivered free! No delivery charges. Ever!</p>
-              <p className="mt-3 text-xs text-gray-400">Cash on Delivery · No account needed · Order in seconds</p>
-              <a href="/admin/login" className="mt-4 inline-block text-xs font-semibold text-gray-400 underline">Admin Login</a>
+              <p className="text-sm font-black text-brand-gold">ZUPI FAST FOOD — FREE DELIVERY ON EVERY ORDER</p>
+              <p className="mt-1 text-xs text-white/70">Your favourite snacks, delivered free! No delivery charges. Ever!</p>
+              <p className="mt-3 text-xs text-white/50">Cash on Delivery · No account needed · Order in seconds</p>
+              <a href="/admin/login" className="mt-4 inline-block text-xs font-semibold text-white/50 underline">Admin Login</a>
             </div>
           </footer>
           <BottomNav />

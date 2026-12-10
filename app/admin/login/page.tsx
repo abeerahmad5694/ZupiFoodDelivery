@@ -22,11 +22,11 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-brand-cream px-4">
-      <div className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-xl">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-ink via-[#1a0505] to-brand-darkred px-4">
+      <div className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl ring-2 ring-brand-gold/50">
         <div className="flex justify-center"><ZupiLogo size={56} /></div>
         <h1 className="mt-4 text-center text-xl font-black text-brand-ink">Admin Login</h1>
-        <p className="text-center text-xs text-gray-500">Zupi Food Delivery — Owner Panel</p>
+        <p className="text-center text-xs font-black tracking-widest text-brand-red">ZUPI FAST FOOD — OWNER PANEL</p>
         <div className="mt-6 space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">Username</label>
