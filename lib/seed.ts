@@ -19,7 +19,20 @@ const IMG = {
   banner2: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80",
 };
 
-export async function seedIfEmpty() {
+// Run the full seed check ONCE per server instance (cold start), not on
+// every page request — this was adding ~15 queries to each render.
+let seedPromise: Promise<void> | null = null;
+export function seedIfEmpty(): Promise<void> {
+  if (!seedPromise) {
+    seedPromise = runSeed().catch(err => {
+      seedPromise = null; // allow retry on next request if it failed
+      throw err;
+    });
+  }
+  return seedPromise;
+}
+
+async function runSeed() {
   await ensureTables();
   const now = new Date().toISOString();
 

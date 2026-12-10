@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Tag, ShoppingCart, Loader2 } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR , imgSrc } from "@/lib/utils";
 import { useCart } from "@/lib/cart";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 
@@ -24,7 +24,7 @@ export default function DealsPage() {
             return (
               <div key={d.id} className="overflow-hidden rounded-3xl bg-white shadow-sm border border-gray-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={d.imageUrl || "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=800&q=80"} alt={d.name} className="h-44 w-full object-cover" />
+                <img src={imgSrc(d.imageUrl, 700)} alt={d.name} className="h-44 w-full object-cover" loading="lazy" decoding="async" />
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-black text-brand-ink">{d.name}</h2>

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Minus, Plus, ShoppingCart, Check } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR , imgSrc } from "@/lib/utils";
 import { useCart } from "@/lib/cart";
 import { useRouter } from "next/navigation";
 
@@ -33,7 +33,7 @@ export function ProductDetail({ product }: { product: DetailData }) {
     <div className="mx-auto max-w-3xl px-4 pb-32 pt-4 md:pb-10">
       <div className="overflow-hidden rounded-3xl bg-white shadow-sm border border-gray-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={product.imageUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80"} alt={product.name} className="aspect-[16/9] w-full object-cover" />
+        <img src={imgSrc(product.imageUrl, 900)} fetchPriority="high" decoding="async" alt={product.name} className="aspect-[16/9] w-full object-cover" />
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>

@@ -14,3 +14,28 @@ body { background: #FFF8F0; color: #141414; font-family: Inter, system-ui, sans-
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* Instant, obvious touch feedback — buttons must never feel dead */
+button:not(:disabled),
+[role="button"]:not(:disabled),
+a[href] { cursor: pointer; }
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.12s ease, background-color 0.12s ease;
+}
+button:not(:disabled):active,
+[role="button"]:not(:disabled):active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

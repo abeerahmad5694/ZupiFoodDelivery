@@ -32,12 +32,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   try { await seedIfEmpty(); const s = await getAllSettings(); announcement = s.announcement_text || announcement; } catch {}
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+      </head>
       <body>
         <CartProvider>
           <CustomerHeader announcement={announcement} />
-          <main className="min-h-screen pb-24 md:pb-10">{children}</main>
+          <main className="min-h-screen pb-32 md:pb-12">{children}</main>
           <footer className="border-t-2 border-brand-gold/40 bg-brand-ink text-white">
-            <div className="mx-auto max-w-6xl px-4 py-8 text-center">
+            <div className="mx-auto max-w-6xl px-4 pb-28 pt-8 text-center md:pb-8">
               <p className="text-sm font-black text-brand-gold">ZUPI FAST FOOD — FREE DELIVERY ON EVERY ORDER</p>
               <p className="mt-1 text-xs text-white/70">Your favourite snacks, delivered free! No delivery charges. Ever!</p>
               <p className="mt-3 text-xs text-white/50">Cash on Delivery · No account needed · Order in seconds</p>

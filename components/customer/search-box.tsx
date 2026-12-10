@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X, ChevronRight, Loader2 } from "lucide-react";
 import { fuzzyScore } from "@/lib/search";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, imgSrc } from "@/lib/utils";
 
 export type SuggestItem = {
   id: number;
@@ -151,8 +151,10 @@ export function SearchBox({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={it.imageUrl || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&q=80"}
+                    src={imgSrc(it.imageUrl, 120)}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     className="h-11 w-11 shrink-0 rounded-2xl object-cover"
                   />
                   <span className="min-w-0 flex-1">
