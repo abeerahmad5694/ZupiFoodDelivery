@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ZupiLogo } from "@/components/logo";
+import { ButtonSpinner } from "@/components/ui/spinner";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function AdminLoginPage() {
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-brand-red" onKeyDown={e => e.key === "Enter" && login()} />
           </div>
           {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}
-          <button onClick={login} disabled={loading} className="w-full rounded-full bg-brand-red py-3.5 text-sm font-bold text-white shadow-lg shadow-red-200 disabled:opacity-60">{loading ? "Logging in..." : "Login"}</button>
+          <button onClick={login} disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-red py-3.5 text-sm font-bold text-white shadow-lg shadow-red-200 disabled:opacity-60">{loading ? <><ButtonSpinner className="h-4 w-4" /> Checking…</> : "Login"}</button>
           <a href="/" className="block text-center text-xs font-semibold text-gray-400 underline">Back to store</a>
         </div>
       </div>

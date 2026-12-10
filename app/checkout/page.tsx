@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Loader2, Trash2 } from "lucide-react";
+import { MapPin, Trash2 } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import { useCart } from "@/lib/cart";
 import { formatPKR } from "@/lib/utils";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -65,6 +66,7 @@ export default function CheckoutPage() {
       if (!res.ok) throw new Error(data.error || "Could not place order.");
       try { localStorage.setItem(CUST_KEY, JSON.stringify({ name, phone, address, notes })); } catch {}
       clear();
+      window.dispatchEvent(new CustomEvent("zupi:navigate"));
       router.push(`/order-success/${data.trackingRef}`);
     } catch (e: any) {
       setError(e.message || "Something went wrong. Please try again or contact us on WhatsApp.");
@@ -135,7 +137,7 @@ export default function CheckoutPage() {
           </div>
           {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}
           <button onClick={placeOrder} disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-red py-4 text-sm font-bold text-white shadow-lg shadow-red-200 active:scale-95 disabled:opacity-60">
-            {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Placing Order...</> : <>Place Order — {formatPKR(subtotalPaisa)} (FREE Delivery)</>}
+            {loading ? <><ButtonSpinner className="h-5 w-5" /> Sending your order…</> : <>Place Order — {formatPKR(subtotalPaisa)} (FREE Delivery)</>}
           </button>
           <p className="text-center text-xs text-gray-400">Payment: Cash on Delivery · No account needed</p>
           <div className="flex items-center justify-between gap-2">

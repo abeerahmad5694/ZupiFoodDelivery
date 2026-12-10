@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/spinner";
 
 /**
  * Forces the admin to change the default password before using the panel.
@@ -21,7 +21,7 @@ export function PasswordGate({ mustChange, children }: { mustChange: boolean; ch
   if (blocked) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-red" />
+        <ButtonSpinner className="h-7 w-7 text-brand-red" />
         <p className="text-sm font-bold text-gray-500">Please set your new password to continue…</p>
         <button
           onClick={() => router.replace("/admin/settings?change=1")}

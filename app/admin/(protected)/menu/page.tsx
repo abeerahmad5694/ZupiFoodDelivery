@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Pencil, Trash2, Copy } from "lucide-react";
+import { ZupiLoader, ButtonSpinner } from "@/components/ui/spinner";
+import { Plus, Pencil, Trash2, Copy } from "lucide-react";
 import { formatPKR } from "@/lib/utils";
 
 type Size = { name: string; priceRupees: number };
@@ -10,6 +11,7 @@ export default function AdminMenuPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [cats, setCats] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState<any>(null);
 
@@ -59,7 +61,7 @@ export default function AdminMenuPage() {
     reader.readAsDataURL(file);
   };
 
-  if (loading) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading) return <ZupiLoader />;
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">
@@ -139,7 +141,7 @@ export default function AdminMenuPage() {
                 <div><label className="text-xs font-bold text-gray-500">Available to</label><input type="time" value={form.availableTo} onChange={e => setForm({ ...form, availableTo: e.target.value })} className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm" /></div>
               </div>
               <div className="flex gap-2">
-                <button onClick={save} className="flex-1 rounded-full bg-brand-red py-3.5 text-sm font-bold text-white">Save Product</button>
+                <button onClick={async () => { setSaving(true); try { await save(); } finally { setSaving(false); } }} disabled={saving} className="flex-1 rounded-full bg-brand-red py-3.5 text-sm font-bold text-white disabled:opacity-70">{saving ? <span className="flex items-center justify-center gap-2"><ButtonSpinner /> Saving…</span> : "Save Product"}</button>
                 <button onClick={() => setEditing(null)} className="rounded-full bg-gray-100 px-6 py-3.5 text-sm font-bold">Cancel</button>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { CustomerHeader } from "@/components/customer/header";
 import { BottomNav } from "@/components/customer/bottom-nav";
 import { FloatingWhatsApp } from "@/components/whatsapp-button";
 import { PwaSetup } from "@/components/pwa/pwa-setup";
+import { NavProgress } from "@/components/ui/nav-progress";
 import { getAllSettings } from "@/lib/settings";
 import { seedIfEmpty } from "@/lib/seed";
 
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
       </head>
       <body>
+        <NavProgress />
         <CartProvider>
           <CustomerHeader announcement={announcement} />
           <main className="min-h-screen pb-32 md:pb-12">{children}</main>

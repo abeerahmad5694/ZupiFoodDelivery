@@ -39,3 +39,13 @@ button:not(:disabled):active,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Zupi loader motion: a calm breathing mark + a bar that slides like progress */
+@keyframes zupiBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes zupiSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(230%); }
+}

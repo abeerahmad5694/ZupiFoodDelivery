@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ZupiLoader } from "@/components/ui/spinner";
 import { formatPKR } from "@/lib/utils";
 
 export default function AdminCustomersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => { fetch("/api/admin/orders").then(r => r.json()).then(d => { setOrders(d.orders || []); setLoading(false); }); }, []);
-  if (loading) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading) return <ZupiLoader />;
   const byPhone: Record<string, { phone: string; name: string; orders: number; spent: number; last: string }> = {};
   for (const o of orders) {
     byPhone[o.phone] ||= { phone: o.phone, name: o.customerName || "", orders: 0, spent: 0, last: o.createdAt };

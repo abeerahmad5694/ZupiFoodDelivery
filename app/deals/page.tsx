@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Tag, ShoppingCart, Loader2 } from "lucide-react";
+import { Tag, ShoppingCart, Check } from "lucide-react";
+import { ZupiLoader } from "@/components/ui/spinner";
 import { formatPKR , imgSrc } from "@/lib/utils";
 import { useCart } from "@/lib/cart";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -9,8 +10,9 @@ export default function DealsPage() {
   const [deals, setDeals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { add } = useCart();
+  const [addedId, setAddedId] = useState<number | null>(null);
   useEffect(() => { fetch("/api/menu").then(r => r.json()).then(d => { setDeals(d.deals.filter((x: any) => x.isActive === 1)); setLoading(false); }); }, []);
-  if (loading) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading) return <ZupiLoader label="Loading deals…" />;
   return (
     <div className="mx-auto max-w-6xl px-4 pt-4">
       <h1 className="flex items-center gap-2 text-2xl font-black text-brand-ink"><Tag className="h-6 w-6 text-brand-red" /> Deals & Combos</h1>
@@ -41,7 +43,17 @@ export default function DealsPage() {
                     </div>
                     <span className="text-[11px] font-bold text-green-600">FREE DELIVERY</span>
                   </div>
-                  <button onClick={() => add({ productId: null, dealId: d.id, name: d.name, image: d.imageUrl, sizeName: "Deal", extras: [], unitPricePaisa: d.dealPricePaisa, quantity: 1 })} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-brand-red py-3 text-sm font-bold text-white active:scale-95"><ShoppingCart className="h-4 w-4" /> Add Deal to Cart</button>
+                  <button
+                    onClick={() => {
+                      if (addedId === d.id) return;
+                      add({ productId: null, dealId: d.id, name: d.name, image: d.imageUrl, sizeName: "Deal", extras: [], unitPricePaisa: d.dealPricePaisa, quantity: 1 });
+                      setAddedId(d.id);
+                      setTimeout(() => setAddedId(null), 1100);
+                    }}
+                    className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold text-white active:scale-95 ${addedId === d.id ? "bg-green-500" : "bg-brand-red"}`}
+                  >
+                    {addedId === d.id ? <><Check className="h-4 w-4" /> Added to Cart!</> : <><ShoppingCart className="h-4 w-4" /> Add Deal to Cart</>}
+                  </button>
                 </div>
               </div>
             );

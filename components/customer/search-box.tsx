@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X, ChevronRight, Loader2 } from "lucide-react";
+import { Search, X, ChevronRight } from "lucide-react";
 import { fuzzyScore } from "@/lib/search";
 import { formatPKR, imgSrc } from "@/lib/utils";
 

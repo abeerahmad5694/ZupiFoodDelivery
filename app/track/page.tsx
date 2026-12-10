@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { PackageSearch, Loader2, ChevronDown, Phone } from "lucide-react";
+import { PackageSearch, ChevronDown, Phone } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import { formatPKR, statusLabel, statusStep, ORDER_STATUSES } from "@/lib/utils";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 
@@ -91,7 +92,7 @@ export default function TrackPage() {
             disabled={loading}
             className="flex items-center gap-2 rounded-full bg-brand-red px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackageSearch className="h-4 w-4" />} My Orders
+            {loading ? <ButtonSpinner /> : <PackageSearch className="h-4 w-4" />} My Orders
           </button>
         </div>
         {error && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}
@@ -196,7 +197,7 @@ export default function TrackPage() {
                 onKeyDown={e => e.key === "Enter" && trackRef(ref)}
               />
               <button onClick={() => trackRef(ref)} disabled={refLoading} className="flex items-center gap-2 rounded-full bg-brand-ink px-5 py-3 text-sm font-bold text-white disabled:opacity-60">
-                {refLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackageSearch className="h-4 w-4" />} Track
+                {refLoading ? <ButtonSpinner /> : <PackageSearch className="h-4 w-4" />} Track
               </button>
             </div>
             {refError && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{refError}</p>}
