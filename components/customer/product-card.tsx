@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { Plus, Clock } from "lucide-react";
+import { Plus, Clock, Check } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/spinner";
+import { useState } from "react";
 import { formatPKR, imgSrc } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
@@ -15,16 +17,26 @@ export type ProductCardData = {
 export function ProductCard({ product, layout = "standard" }: { product: ProductCardData; layout?: string }) {
   const { add } = useCart();
   const router = useRouter();
+  const [addState, setAddState] = useState<"idle" | "adding" | "done">("idle");
   const out = product.isOutOfStock === 1 || product.isAvailable === 0;
   const price = product.promoPricePaisa || product.basePricePaisa;
   const quickAdd = () => {
-    if (out) return;
+    if (out || addState !== "idle") return;
     if (product.sizes && product.sizes.length > 0) {
+      window.dispatchEvent(new CustomEvent("zupi:navigate"));
       router.push(`/product/${product.slug}`); // client-side nav — instant, no white flash
       return;
     }
+    setAddState("adding");
     add({ productId: product.id, dealId: null, name: product.name, image: product.imageUrl || "", sizeName: "", extras: [], unitPricePaisa: price, quantity: 1 });
+    setTimeout(() => setAddState("done"), 150);
+    setTimeout(() => setAddState("idle"), 1100);
   };
+  const addBtn = addState === "done"
+    ? <Check className="h-5 w-5" />
+    : addState === "adding"
+      ? <ButtonSpinner className="h-5 w-5" />
+      : <Plus className="h-5 w-5" />;
   const img = imgSrc(product.imageUrl, 400);
   if (layout === "large") {
     return (
@@ -45,7 +57,7 @@ export function ProductCard({ product, layout = "standard" }: { product: Product
             </div>
           </div>
         </Link>
-        <div className="px-4 pb-4"><button onClick={quickAdd} disabled={out} className="w-full rounded-full bg-brand-red py-2.5 text-sm font-bold text-white disabled:bg-gray-300">Add to Cart</button></div>
+        <div className="px-4 pb-4"><button onClick={quickAdd} disabled={out} className={`flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold text-white disabled:bg-gray-300 ${addState === "done" ? "bg-green-500" : "bg-brand-red"}`}>{addState === "done" ? <><Check className="h-4 w-4" /> Added!</> : addState === "adding" ? <><ButtonSpinner /> Adding…</> : "Add to Cart"}</button></div>
       </div>
     );
   }
@@ -65,7 +77,7 @@ export function ProductCard({ product, layout = "standard" }: { product: Product
         <p className="mt-0.5 line-clamp-2 flex-1 text-xs text-gray-500">{product.description}</p>
         <div className="mt-2 flex items-center justify-between">
           <span className="text-sm font-black text-brand-ink">{formatPKR(price)}</span>
-          <button onClick={quickAdd} disabled={out} aria-label={`Add ${product.name} to cart`} className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-red text-white shadow-md shadow-red-200 transition active:scale-90 disabled:bg-gray-300"><Plus className="h-5 w-5" /></button>
+          <button onClick={quickAdd} disabled={out} aria-label={`Add ${product.name} to cart`} className={`flex h-8 w-8 items-center justify-center rounded-full text-white shadow-md transition active:scale-90 disabled:bg-gray-300 ${addState === "done" ? "bg-green-500 shadow-green-200" : "bg-brand-red shadow-red-200"}`}>{addBtn}</button>
         </div>
       </div>
     </div>

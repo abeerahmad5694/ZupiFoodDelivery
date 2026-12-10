@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2, Download } from "lucide-react";
+import { ZupiLoader } from "@/components/ui/spinner";
+import { Download } from "lucide-react";
 import { formatPKR } from "@/lib/utils";
 
 export default function AdminReportsPage() {
@@ -17,7 +18,7 @@ export default function AdminReportsPage() {
     const a = document.createElement("a"); a.href = url; a.download = `zupi-report-${range}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
-  if (loading || !data) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading || !data) return <ZupiLoader />;
   const maxSales = Math.max(1, ...data.days.map((d: any) => d.sales));
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">

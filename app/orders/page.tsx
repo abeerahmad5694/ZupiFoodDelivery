@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import { formatPKR, statusLabel } from "@/lib/utils";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 
@@ -29,7 +29,7 @@ export default function OrdersPage() {
       <div className="mt-4 rounded-3xl bg-white p-5 shadow-sm border border-gray-100">
         <div className="flex gap-2">
           <input value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" placeholder="03XX XXXXXXX" className="flex-1 rounded-full border border-gray-200 px-4 py-3 text-sm outline-none focus:border-brand-red" onKeyDown={e => e.key === "Enter" && search()} />
-          <button onClick={search} disabled={loading} className="rounded-full bg-brand-red px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Find"}</button>
+          <button onClick={search} disabled={loading} className="rounded-full bg-brand-red px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{loading ? <ButtonSpinner /> : "Find"}</button>
         </div>
         {error && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}
         {searched && orders.length === 0 && <p className="mt-4 text-center text-sm text-gray-500">No orders found for this number.</p>}

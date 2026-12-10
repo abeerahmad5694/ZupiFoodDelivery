@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2, Printer, MapPin, Phone } from "lucide-react";
+import { ZupiLoader, ButtonSpinner } from "@/components/ui/spinner";
+import { Printer, MapPin, Phone } from "lucide-react";
 import { formatPKR, statusLabel, ORDER_STATUSES } from "@/lib/utils";
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("");
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [q, setQ] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -23,8 +25,11 @@ export default function AdminOrdersPage() {
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [status, from, to]);
 
   const updateStatus = async (id: number, s: string) => {
-    await fetch("/api/admin/orders", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: s }) });
-    load();
+    setUpdatingId(id);
+    try {
+      await fetch("/api/admin/orders", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: s }) });
+      await load();
+    } finally { setUpdatingId(null); }
   };
 
   const printReceipt = (o: any) => {
@@ -55,7 +60,7 @@ export default function AdminOrdersPage() {
         <input type="date" value={to} onChange={e => setTo(e.target.value)} className="rounded-full border border-gray-200 bg-white px-3 py-2.5 text-sm" />
         <button onClick={load} className="rounded-full bg-brand-ink px-4 py-2.5 text-sm font-bold text-white">Filter</button>
       </div>
-      {loading ? <div className="flex justify-center pt-16"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div> : (
+      {loading ? <ZupiLoader /> : (
         <div className="mt-4 space-y-3">
           {orders.length === 0 && <p className="rounded-3xl bg-white p-8 text-center text-sm text-gray-400 shadow-sm">No orders found.</p>}
           {orders.map(o => (
@@ -75,9 +80,9 @@ export default function AdminOrdersPage() {
                     <div><p className="font-bold">Items</p>{o.items.map((it: any) => <p key={it.id} className="text-gray-600">{it.quantity} × {it.productName}{it.sizeName ? ` (${it.sizeName})` : ""} — {formatPKR(it.totalPaisa)}</p>)}</div>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <select value={o.status} onChange={e => updateStatus(o.id, e.target.value)} className="rounded-full border border-gray-200 px-3 py-2 text-sm font-semibold">
+                    <span className="flex items-center gap-1.5"><select value={o.status} onChange={e => updateStatus(o.id, e.target.value)} disabled={updatingId === o.id} className="rounded-full border border-gray-200 px-3 py-2 text-sm font-semibold disabled:opacity-60">
                       {ORDER_STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-                    </select>
+                    </select>{updatingId === o.id && <ButtonSpinner className="h-4 w-4 text-brand-red" />}</span>
                     <button onClick={() => printReceipt(o)} className="flex items-center gap-1.5 rounded-full bg-brand-ink px-4 py-2 text-sm font-bold text-white"><Printer className="h-4 w-4" /> Print Receipt</button>
                     <a href={`https://wa.me/92${o.phone.replace(/^0/, "")}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-white"><Phone className="h-4 w-4" /> WhatsApp Customer</a>
                     {o.latitude && <a href={`https://www.openstreetmap.org/?mlat=${o.latitude}&mlon=${o.longitude}#map=16/${o.latitude}/${o.longitude}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-gray-200 px-4 py-2 text-sm font-bold"><MapPin className="h-4 w-4" /> View Map</a>}

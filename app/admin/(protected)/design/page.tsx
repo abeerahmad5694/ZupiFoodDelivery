@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ZupiLoader, ButtonSpinner } from "@/components/ui/spinner";
 
 const PRESETS = [
   { key: "compact", label: "Compact Grid", desc: "Dense 5-column grid — more items visible." },
@@ -14,6 +14,7 @@ export default function AdminDesignPage() {
   const [banners, setBanners] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const load = () => fetch("/api/admin/settings").then(r => r.json()).then(d => { setSettings(d.settings); setBanners(d.banners || []); setLoading(false); });
   useEffect(() => { load(); }, []);
@@ -23,7 +24,7 @@ export default function AdminDesignPage() {
     setSaved(true); setTimeout(() => setSaved(false), 2000);
   };
 
-  if (loading || !settings) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading || !settings) return <ZupiLoader />;
 
   return (
     <div className="mx-auto max-w-4xl p-4 md:p-6">
@@ -77,7 +78,7 @@ export default function AdminDesignPage() {
         <button onClick={() => setBanners([...banners, { title: "", subtitle: "", imageUrl: "", linkUrl: "/menu", isActive: 1 }])} className="mt-3 rounded-full bg-gray-100 px-4 py-2 text-xs font-bold">+ Add Banner</button>
       </div>
 
-      <button onClick={save} className="mt-4 w-full rounded-full bg-brand-red py-4 text-sm font-bold text-white shadow-lg shadow-red-200">{saved ? "Saved ✓" : "Save Design"}</button>
+      <button onClick={async () => { setSaving(true); try { await save(); } finally { setSaving(false); } }} disabled={saving} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand-red py-4 text-sm font-bold text-white shadow-lg shadow-red-200 disabled:opacity-70">{saved ? "Saved ✓" : saving ? <><ButtonSpinner /> Saving…</> : "Save Design"}</button>
       <a href="/" target="_blank" className="mt-2 block text-center text-sm font-bold text-brand-red underline">Preview homepage →</a>
     </div>
   );

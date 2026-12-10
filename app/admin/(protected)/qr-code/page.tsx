@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2, Download, Printer } from "lucide-react";
+import { ZupiLoader } from "@/components/ui/spinner";
+import { Download, Printer } from "lucide-react";
 
 export default function AdminQrPage() {
   const [url, setUrl] = useState("");
@@ -18,7 +19,7 @@ export default function AdminQrPage() {
     w.document.write(`<html><head><title>Zupi QR Poster</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:40px;background:#0D0D0D;color:#fff}h1{color:#FFC107;font-size:42px;margin:12px 0 0}.logo{width:160px;height:160px;object-fit:cover;border-radius:20px;border:4px solid #FFC107}.msg{font-size:22px;font-weight:bold;color:#fff}.free{color:#FF7A00;font-size:18px;font-weight:bold;margin-top:8px}.qr{width:320px;height:320px;margin:24px auto;display:block;background:#fff;padding:12px;border-radius:16px;border:3px solid #FFC107}.foot{color:#aaa;font-size:13px}</style></head><body><img class="logo" src="${location.origin}/zupi-logo.jpeg"><h1>ZUPI FAST FOOD</h1><p class="msg">SCAN TO ORDER</p><p class="free">ZUPI FREE DELIVERY</p><img class="qr" src="${qr}"><p class="foot">Scan the QR code to order — FREE DELIVERY on every order!</p><script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   };
-  if (loading) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading) return <ZupiLoader />;
   return (
     <div className="mx-auto max-w-2xl p-4 md:p-6">
       <h1 className="text-2xl font-black text-brand-ink">QR Code</h1>

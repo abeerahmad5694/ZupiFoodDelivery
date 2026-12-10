@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { ZupiLoader, ButtonSpinner } from "@/components/ui/spinner";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 
 export default function AdminCategoriesPage() {
   const [cats, setCats] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState<any>(null);
 
@@ -20,7 +22,7 @@ export default function AdminCategoriesPage() {
   };
   const del = async (id: number) => { if (!confirm("Delete this category?")) return; await fetch(`/api/admin/categories?id=${id}`, { method: "DELETE" }); load(); };
 
-  if (loading) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading) return <ZupiLoader />;
   return (
     <div className="mx-auto max-w-3xl p-4 md:p-6">
       <div className="flex items-center justify-between">
@@ -48,7 +50,7 @@ export default function AdminCategoriesPage() {
               <input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Description" className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" />
               <input type="number" value={form.sortOrder} onChange={e => setForm({ ...form, sortOrder: e.target.value })} placeholder="Sort order" className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" />
               <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={form.isActive} onChange={e => setForm({ ...form, isActive: e.target.checked })} /> Active</label>
-              <div className="flex gap-2"><button onClick={save} className="flex-1 rounded-full bg-brand-red py-3 text-sm font-bold text-white">Save</button><button onClick={() => setEditing(null)} className="rounded-full bg-gray-100 px-5 py-3 text-sm font-bold">Cancel</button></div>
+              <div className="flex gap-2"><button onClick={async () => { setSaving(true); try { await save(); } finally { setSaving(false); } }} disabled={saving} className="flex-1 rounded-full bg-brand-red py-3 text-sm font-bold text-white disabled:opacity-70">{saving ? <span className="flex items-center justify-center gap-2"><ButtonSpinner /> Saving…</span> : "Save"}</button><button onClick={() => setEditing(null)} className="rounded-full bg-gray-100 px-5 py-3 text-sm font-bold">Cancel</button></div>
             </div>
           </div>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ZupiLoader } from "@/components/ui/spinner";
 import Link from "next/link";
-import { ShoppingBag, Banknote, Clock, ChefHat, CheckCircle2, XCircle, Loader2, TrendingUp } from "lucide-react";
+import { ShoppingBag, Banknote, Clock, ChefHat, CheckCircle2, XCircle, TrendingUp } from "lucide-react";
 import { formatPKR, statusLabel } from "@/lib/utils";
 
 export default function AdminDashboard() {
@@ -9,7 +10,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const load = () => fetch("/api/admin/dashboard").then(r => r.json()).then(d => { setData(d); setLoading(false); });
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
-  if (loading || !data) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  if (loading || !data) return <ZupiLoader />;
   const s = data.stats;
   const cards = [
     { label: "Today's Orders", value: s.todayOrders, icon: ShoppingBag, color: "bg-red-50 text-brand-red" },

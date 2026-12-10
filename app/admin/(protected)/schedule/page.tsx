@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ZupiLoader, ButtonSpinner } from "@/components/ui/spinner";
 
 export default function AdminSchedulePage() {
   const [settings, setSettings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   useEffect(() => { fetch("/api/admin/settings").then(r => r.json()).then(d => { setSettings(d.settings); setLoading(false); }); }, []);
-  const save = async () => { await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) }); setSaved(true); setTimeout(() => setSaved(false), 2000); };
-  if (loading || !settings) return <div className="flex justify-center pt-20"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>;
+  const save = async () => { setSaving(true); try { await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) }); setSaved(true); setTimeout(() => setSaved(false), 2000); } finally { setSaving(false); } };
+  if (loading || !settings) return <ZupiLoader />;
   return (
     <div className="mx-auto max-w-2xl p-4 md:p-6">
       <h1 className="text-2xl font-black text-brand-ink">Opening Hours & Schedule</h1>
@@ -21,7 +22,7 @@ export default function AdminSchedulePage() {
         </div>
         <div className="mt-4"><label className="text-xs font-bold text-gray-500">Order preparation message</label><input value={settings.prep_message} onChange={e => setSettings({ ...settings, prep_message: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" /></div>
         <p className="mt-4 text-xs text-gray-500">Tip: Use Menu → Products to set per-product availability windows and out-of-stock toggles.</p>
-        <button onClick={save} className="mt-4 w-full rounded-full bg-brand-red py-3.5 text-sm font-bold text-white">{saved ? "Saved ✓" : "Save Schedule"}</button>
+        <button onClick={save} disabled={saving} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand-red py-3.5 text-sm font-bold text-white disabled:opacity-70">{saved ? "Saved ✓" : saving ? <><ButtonSpinner /> Saving…</> : "Save Schedule"}</button>
       </div>
     </div>
   );
