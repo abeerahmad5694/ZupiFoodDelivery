@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { Search, Tag, Star, ChevronRight, Truck, Clock } from "lucide-react";
+import { Tag, Star, ChevronRight } from "lucide-react";
 import { db, ensureTables } from "@/lib/db";
 import { categories, products, productSizes, productAddons, deals, dealItems, banners } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { seedIfEmpty } from "@/lib/seed";
 import { getAllSettings } from "@/lib/settings";
 import { formatPKR } from "@/lib/utils";
+import { fuzzyFilter } from "@/lib/search";
 import { ProductCard } from "@/components/customer/product-card";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { SearchBox } from "@/components/customer/search-box";
 
 export const dynamic = "force-dynamic";
 
@@ -42,48 +44,22 @@ export default async function HomePage({ searchParams }: { searchParams?: { q?: 
   const mobileN = parseInt(mobileCols, 10) || 2;
   const desktopN = parseInt(desktopCols, 10) || 4;
 
-  const filtered = q ? prods.filter(p => p.name.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)) : prods;
+  const suggestItems = prods.map(p => ({ id: p.id, slug: p.slug, name: p.name, description: p.description, pricePaisa: p.promoPricePaisa || p.basePricePaisa, imageUrl: p.imageUrl }));
+  const filtered = q ? fuzzyFilter(prods, q) : prods;
   const popular = prods.filter(p => p.isFeatured === 1).slice(0, 8);
   const recommended = prods.slice(0, 8);
   const activeDeals = dealRows.filter(d => d.isActive === 1);
 
   return (
     <div style={{ background: settings.homepage_bg || "#FFF8F0" }}>
-      {/* Free delivery hero */}
+      {/* Search — starts here (no hero) */}
       <section className="mx-auto max-w-6xl px-4 pt-4">
-        <div className="relative overflow-hidden rounded-3xl border-2 border-brand-gold/40 bg-gradient-to-br from-brand-ink via-[#1a0505] to-brand-darkred p-6 text-white shadow-2xl shadow-red-950/50 md:p-10">
-          <div className="relative z-10 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black tracking-widest text-brand-ink"><Truck className="h-3.5 w-3.5" /> FREE DELIVERY</span>
-            <h1 className="mt-3 text-3xl font-black leading-tight md:text-5xl">
-              <span className="bg-gradient-to-r from-brand-gold via-brand-orange to-brand-red bg-clip-text text-transparent">{settings.free_delivery_title}</span>
-            </h1>
-            <p className="mt-2 text-sm text-white/90 md:text-base">{settings.free_delivery_subtitle}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/menu" className="rounded-full bg-gradient-to-r from-brand-red to-brand-flame px-5 py-3 text-sm font-black text-white shadow-lg ring-2 ring-brand-gold/60 transition active:scale-95">Order Now — Free Delivery</Link>
-              <WhatsAppButton label="Contact Us on WhatsApp" message="Assalam-o-Alaikum Zupi! I want to place an order." className="!bg-brand-gold !text-brand-ink shadow" />
-            </div>
-            <p className="mt-3 flex items-center gap-1 text-xs text-white/80"><Clock className="h-3.5 w-3.5" /> Open {settings.opening_time} – {settings.closing_time} · Cash on Delivery</p>
-          </div>
-          <div className="pointer-events-none absolute -right-6 -top-6 h-48 w-48 rounded-full bg-brand-flame/25 blur-2xl md:h-72 md:w-72" />
-          <div className="pointer-events-none absolute -bottom-10 right-10 h-32 w-32 rounded-full bg-brand-gold/20 blur-2xl" />
-          <div className="pointer-events-none absolute right-4 top-4 hidden opacity-90 md:block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/zupi-logo.jpeg" alt="" className="h-40 w-40 rounded-3xl object-cover shadow-2xl ring-2 ring-brand-gold/50" />
-          </div>
-        </div>
+        <SearchBox items={suggestItems} initialQuery={searchParams?.q || ""} />
         {!isOpen && (
           <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-800">
             We are currently closed. You can browse the menu and place an order — we will confirm when we open. 🕐
           </div>
         )}
-      </section>
-
-      {/* Search */}
-      <section className="mx-auto max-w-6xl px-4 pt-4">
-        <form action="/" method="get" className="relative">
-          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-          <input name="q" defaultValue={searchParams?.q || ""} placeholder="Search burgers, shawarma, fries..." className="w-full rounded-full border border-gray-200 bg-white py-3.5 pl-12 pr-4 text-sm shadow-sm outline-none focus:border-brand-red focus:ring-2 focus:ring-red-100" />
-        </form>
       </section>
 
       {/* Banners */}

@@ -4,6 +4,8 @@ import { categories, products, productSizes, productAddons } from "@/lib/db/sche
 import { eq, asc } from "drizzle-orm";
 import { seedIfEmpty } from "@/lib/seed";
 import { ProductCard } from "@/components/customer/product-card";
+import { SearchBox } from "@/components/customer/search-box";
+import { fuzzyFilter } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -24,16 +26,20 @@ export default async function MenuPage({ searchParams }: { searchParams?: { q?: 
     const c = cats.find(x => x.slug === cat);
     if (c) filtered = filtered.filter(p => p.categoryId === c.id);
   }
-  if (q) filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q));
+  if (q) filtered = fuzzyFilter(filtered, q);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-4">
       <h1 className="text-2xl font-black text-brand-ink">Zupi Menu</h1>
       <p className="text-sm font-bold text-green-600">FREE DELIVERY ON EVERY ORDER</p>
-      <form action="/menu" method="get" className="mt-3 flex gap-2">
-        <input name="q" defaultValue={searchParams?.q || ""} placeholder="Search food..." className="flex-1 rounded-full border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-red" />
-        <button className="rounded-full bg-brand-red px-5 py-3 text-sm font-bold text-white">Search</button>
-      </form>
+      <div className="mt-3">
+        <SearchBox
+          items={all.map(p => ({ id: p.id, slug: p.slug, name: p.name, description: p.description, pricePaisa: p.promoPricePaisa || p.basePricePaisa, imageUrl: p.imageUrl }))}
+          initialQuery={searchParams?.q || ""}
+          actionPath="/menu"
+          placeholder="Search food — try 'burger', 'shwarma', 'fres'..."
+        />
+      </div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
         <Link href="/menu" className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold ${!cat ? "bg-brand-red text-white" : "bg-white text-gray-600 border border-gray-200"}`}>All</Link>
         {cats.map(c => (

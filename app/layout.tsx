@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart";
 import { CustomerHeader } from "@/components/customer/header";
 import { BottomNav } from "@/components/customer/bottom-nav";
 import { FloatingWhatsApp } from "@/components/whatsapp-button";
+import { PwaSetup } from "@/components/pwa/pwa-setup";
 import { getAllSettings } from "@/lib/settings";
 import { seedIfEmpty } from "@/lib/seed";
 
@@ -11,6 +12,19 @@ export const metadata: Metadata = {
   title: "Zupi — Free Delivery Food Ordering",
   description: "Order burgers, shawarma, fries, tea & more from Zupi. FREE DELIVERY on every order. No delivery charges, ever!",
   openGraph: { title: "Zupi — FREE DELIVERY", description: "Your favourite snacks, delivered free!", type: "website" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Zupi" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/logo.svg", type: "image/svg+xml" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0D0D0D",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </footer>
           <BottomNav />
           <FloatingWhatsApp />
+          <PwaSetup />
         </CartProvider>
       </body>
     </html>
