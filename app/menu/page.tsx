@@ -6,8 +6,23 @@ import { seedIfEmpty } from "@/lib/seed";
 import { ProductCard } from "@/components/customer/product-card";
 import { SearchBox } from "@/components/customer/search-box";
 import { fuzzyFilter } from "@/lib/search";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Menu — Burgers, Shawarma & Fries",
+  description:
+    "Browse the full Zupi menu with prices in PKR — burgers, shawarma, finger fries, tea, samosas and rolls. Free delivery across Satellite Town, Rawalpindi, cash on delivery.",
+  alternates: { canonical: "/menu" },
+  openGraph: {
+    type: "website",
+    title: "Zupi Menu — Burgers, Shawarma & Fries",
+    description: "Full Zupi menu with prices in PKR — burgers, shawarma, fries, tea and more. Free delivery in Satellite Town, Rawalpindi.",
+    url: "/menu",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630 }],
+  },
+};
 
 export default async function MenuPage({ searchParams }: { searchParams?: { q?: string; cat?: string } }) {
   await ensureTables();
