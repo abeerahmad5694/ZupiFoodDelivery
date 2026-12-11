@@ -49,3 +49,25 @@ button:not(:disabled):active,
   0% { transform: translateX(-110%); }
   100% { transform: translateX(230%); }
 }
+
+/* Courier walk: legs stride, body dips, speed lines zip, ground dashes */
+@keyframes zupiStrideA {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+@keyframes zupiStrideB {
+  from { transform: rotate(24deg); }
+  to { transform: rotate(-24deg); }
+}
+@keyframes zupiBob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+@keyframes zupiZip {
+  0% { transform: translateX(0); opacity: 0.15; }
+  50% { opacity: 0.7; }
+  100% { transform: translateX(-28px); opacity: 0; }
+}
+@keyframes zupiGround {
+  to { stroke-dashoffset: -22; }
+}
