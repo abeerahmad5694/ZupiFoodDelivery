@@ -6,7 +6,6 @@ import { BottomNav } from "@/components/customer/bottom-nav";
 import { FloatingWhatsApp } from "@/components/whatsapp-button";
 import { PwaSetup } from "@/components/pwa/pwa-setup";
 import { NavProgress } from "@/components/ui/nav-progress";
-import { getAllSettings } from "@/lib/settings";
 import { seedIfEmpty } from "@/lib/seed";
 
 export const metadata: Metadata = {
@@ -29,8 +28,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let announcement = "FREE DELIVERY on every order — no delivery charges, ever!";
-  try { await seedIfEmpty(); const s = await getAllSettings(); announcement = s.announcement_text || announcement; } catch {}
+  try { await seedIfEmpty(); } catch {}
   return (
     <html lang="en">
       <head>
@@ -40,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <NavProgress />
         <CartProvider>
-          <CustomerHeader announcement={announcement} />
+          <CustomerHeader />
           <main className="min-h-screen pb-32 md:pb-12">{children}</main>
           <footer className="border-t-2 border-brand-gold/40 bg-brand-ink text-white">
             <div className="mx-auto max-w-6xl px-4 pb-28 pt-8 text-center md:pb-8">

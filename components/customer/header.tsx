@@ -4,15 +4,10 @@ import { ShoppingCart, MapPin } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { ZupiLogo } from "@/components/logo";
 
-export function CustomerHeader({ announcement }: { announcement?: string }) {
+export function CustomerHeader() {
   const { count } = useCart();
   return (
     <header className="sticky top-0 z-40 border-b-2 border-brand-gold/60 bg-brand-ink">
-      {announcement && (
-        <div className="bg-gradient-to-r from-brand-darkred via-brand-red to-brand-flame px-4 py-2 text-center text-[11px] font-black tracking-wide text-white md:text-xs">
-          🚚 {announcement}
-        </div>
-      )}
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" aria-label="Zupi home"><ZupiLogo /></Link>
         <div className="hidden items-center gap-1.5 rounded-full border border-brand-gold/50 bg-brand-gold/15 px-3 py-1.5 text-xs font-black text-brand-gold md:flex">

@@ -42,7 +42,6 @@ function SettingsInner() {
         {field("currency", "Currency")}
         {field("free_delivery_title", "Free delivery title")}
         {field("free_delivery_subtitle", "Free delivery subtitle")}
-        {field("announcement_text", "Homepage announcement")}
         {field("receipt_footer", "Receipt footer")}
         <button onClick={save} disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-red py-3.5 text-sm font-bold text-white disabled:opacity-70">{saved ? "Saved ✓" : saving ? <><ButtonSpinner /> Saving…</> : "Save Settings"}</button>
       </div>
