@@ -3,7 +3,7 @@
    - Static assets (_next/static, icons, logo): cache-first
    - Navigations: network-first, offline fallback to cached homepage shell
    - API / admin: always network (never cache personal data)            */
-const CACHE = "zupi-v1";
+const CACHE = "zupi-v2";
 const STATIC = ["/", "/manifest.webmanifest", "/zupi-logo.jpeg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", event => {
@@ -14,6 +14,40 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  );
+});
+
+// ---- Web Push: new-order alerts even when the app is closed/backgrounded ----
+self.addEventListener("push", event => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "Zupi Admin";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: "zupi-new-order",
+      renotify: true,
+      data: { url: data.url || "/admin/orders" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/admin/orders";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if ("focus" in c) return c.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(url);
+    })
   );
 });
 

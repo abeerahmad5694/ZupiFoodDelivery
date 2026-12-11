@@ -32,6 +32,19 @@ export default function AdminOrdersPage() {
     } finally { setUpdatingId(null); }
   };
 
+  const [resetting, setResetting] = useState(false);
+  const resetOrders = async () => {
+    if (!window.confirm("Delete ALL orders? This clears the entire order history and cannot be undone.")) return;
+    setResetting(true);
+    try {
+      const res = await fetch("/api/admin/orders/reset", { method: "POST" });
+      if (!res.ok) throw new Error();
+      await load();
+    } catch {
+      alert("Could not reset orders. Please try again.");
+    } finally { setResetting(false); }
+  };
+
   const printReceipt = (o: any) => {
     const w = window.open("", "_blank", "width=400,height=600");
     if (!w) return;
@@ -59,6 +72,9 @@ export default function AdminOrdersPage() {
         <input type="date" value={from} onChange={e => setFrom(e.target.value)} className="rounded-full border border-gray-200 bg-white px-3 py-2.5 text-sm" />
         <input type="date" value={to} onChange={e => setTo(e.target.value)} className="rounded-full border border-gray-200 bg-white px-3 py-2.5 text-sm" />
         <button onClick={load} className="rounded-full bg-brand-ink px-4 py-2.5 text-sm font-bold text-white">Filter</button>
+        <button onClick={resetOrders} disabled={resetting} className="flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-600 active:scale-95 disabled:opacity-60">
+          {resetting ? "Resetting…" : "Reset Orders"}
+        </button>
       </div>
       {loading ? <ZupiLoader /> : (
         <div className="mt-4 space-y-3">
