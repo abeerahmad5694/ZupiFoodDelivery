@@ -10,8 +10,14 @@ import { fuzzyFilter } from "@/lib/search";
 import { ProductCard } from "@/components/customer/product-card";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { SearchBox } from "@/components/customer/search-box";
+import type { Metadata } from "next";
+import { JsonLd, SITE_URL, BUSINESS } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 async function load() {
   await ensureTables();
@@ -168,6 +174,65 @@ export default async function HomePage({ searchParams }: { searchParams?: { q?: 
           <p className="mt-3 text-xs text-white/50">0336 7804302 · Free delivery on every order</p>
         </div>
       </section>
+
+      {/* Local SEO: crawlable delivery-area content */}
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-8" aria-labelledby="local-seo-heading">
+        <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-8">
+          <h2 id="local-seo-heading" className="text-lg font-black text-brand-ink">
+            Fast Food Delivery in Satellite Town, Rawalpindi
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-gray-600">
+            Zupi is a local fast food stall in <strong>Satellite Town, Rawalpindi</strong>, serving hot
+            burgers, chicken shawarma, crispy finger fries, tea, samosas and rolls. Order online or scan
+            the QR code at our stall — every order across Rawalpindi gets <strong>free delivery</strong>,
+            cash on delivery, and no signup required. Fresh food, fair prices in PKR, ready in 20–30 minutes.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2" aria-label="Areas we deliver to">
+            {["Satellite Town", "Commercial Market", "Chandni Chowk", "Bank Road", "Raja Bazaar", "Saddar", "Peshawar Road", "Afshan Colony"].map(area => (
+              <span key={area} className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-600">
+                {area}
+              </span>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-gray-400">
+            Delivering to these Rawalpindi localities and nearby areas — {BUSINESS.phoneLocal} for orders and questions.
+          </p>
+        </div>
+      </section>
+
+      {/* Restaurant structured data for local search */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": ["FastFoodRestaurant", "LocalBusiness"],
+          name: BUSINESS.name,
+          image: [`${SITE_URL}/og-image.jpg`, `${SITE_URL}/zupi-logo.jpeg`],
+          url: SITE_URL,
+          telephone: BUSINESS.phone,
+          priceRange: "PKR 20-300",
+          currenciesAccepted: "PKR",
+          paymentAccepted: "Cash on Delivery",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: BUSINESS.street,
+            addressLocality: BUSINESS.city,
+            addressRegion: BUSINESS.region,
+            postalCode: BUSINESS.postalCode,
+            addressCountry: BUSINESS.country,
+          },
+          geo: { "@type": "GeoCoordinates", latitude: BUSINESS.latitude, longitude: BUSINESS.longitude },
+          openingHoursSpecification: [
+            {
+              "@type": "OpeningHoursSpecification",
+              dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+              opens: BUSINESS.opens,
+              closes: BUSINESS.closes,
+            },
+          ],
+          servesCuisine: ["Fast Food", "Burgers", "Shawarma", "Pakistani Snacks"],
+          hasMenu: `${SITE_URL}/menu`,
+        }}
+      />
     </div>
   );
 }
