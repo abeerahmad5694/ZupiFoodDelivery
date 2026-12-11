@@ -56,7 +56,6 @@ export default function AdminDesignPage() {
           ))}
         </div>
         <div className="mt-4 space-y-3">
-          <div><label className="text-xs font-bold text-gray-500">Announcement bar</label><input value={settings.announcement_text} onChange={e => setSettings({ ...settings, announcement_text: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" /></div>
           <div><label className="text-xs font-bold text-gray-500">Free delivery title</label><input value={settings.free_delivery_title} onChange={e => setSettings({ ...settings, free_delivery_title: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" /></div>
           <div><label className="text-xs font-bold text-gray-500">Free delivery subtitle</label><input value={settings.free_delivery_subtitle} onChange={e => setSettings({ ...settings, free_delivery_subtitle: e.target.value })} className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm" /></div>
           <div><label className="text-xs font-bold text-gray-500">Homepage background</label><input type="color" value={settings.homepage_bg} onChange={e => setSettings({ ...settings, homepage_bg: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-gray-200" /></div>
