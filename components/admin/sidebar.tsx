@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, ShoppingBag, UtensilsCrossed, LayoutGrid, Tag, Users, BarChart3, Palette, Clock, Settings, QrCode, LogOut, Store } from "lucide-react";
 import { ZupiLogo } from "@/components/logo";
+import { InstallAdminApp } from "@/components/admin/install-admin-app";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -37,6 +38,7 @@ export function AdminSidebar({ pending }: { pending?: number }) {
         })}
       </nav>
       <div className="border-t border-gray-100 p-3">
+        <InstallAdminApp />
         <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100"><Store className="h-5 w-5" /> View Store</Link>
         <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50"><LogOut className="h-5 w-5" /> Logout</button>
       </div>

@@ -4,6 +4,7 @@ import { orders, orderItems, products, productSizes, productAddons, deals } from
 import { eq, desc } from "drizzle-orm";
 import { genOrderNumber, genTrackingRef, rupeesToPaisa } from "@/lib/utils";
 import { seedIfEmpty } from "@/lib/seed";
+import { notifyNewOrder } from "@/lib/push";
 
 // Rate limit (simple in-memory per IP)
 const hits = new Map<string, number[]>();
@@ -95,6 +96,12 @@ export async function POST(req: NextRequest) {
   }).returning();
 
   for (const s of snapshots) await db.insert(orderItems).values({ orderId: order.id, ...s });
+
+  // Notify subscribed admin devices (free web-push) — bounded so checkout stays fast
+  await Promise.race([
+    notifyNewOrder({ orderNumber, totalPaisa: total, phone, itemCount: snapshots.length }),
+    new Promise((r) => setTimeout(r, 2000)),
+  ]);
 
   return NextResponse.json({ ok: true, orderNumber, trackingRef, totalPaisa: total });
 }

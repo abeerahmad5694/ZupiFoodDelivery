@@ -33,6 +33,7 @@ export async function ensureTables() {
       `CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, order_number TEXT NOT NULL UNIQUE, tracking_ref TEXT NOT NULL UNIQUE, customer_name TEXT DEFAULT '', phone TEXT NOT NULL, address TEXT DEFAULT '', notes TEXT DEFAULT '', latitude REAL, longitude REAL, subtotal_paisa INTEGER NOT NULL, delivery_fee_paisa INTEGER NOT NULL DEFAULT 0, total_paisa INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'received', payment_method TEXT DEFAULT 'Cash on Delivery', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS order_items (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id), product_id INTEGER, product_name TEXT NOT NULL, size_name TEXT DEFAULT '', extras_json TEXT DEFAULT '[]', quantity INTEGER NOT NULL DEFAULT 1, unit_price_paisa INTEGER NOT NULL, total_paisa INTEGER NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, must_change_password INTEGER DEFAULT 0, created_at TEXT NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS push_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE, subscription_json TEXT NOT NULL, created_at TEXT NOT NULL)`,
     ];
     for (const s of stmts) await client.execute(s);
   })();

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, X, Share, Plus } from "lucide-react";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -12,6 +13,7 @@ const DISMISS_KEY = "zupi_install_dismissed_v1";
  * iOS Add-to-Home-Screen instructions.
  */
 export function PwaSetup() {
+  const pathname = usePathname();
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [show, setShow] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
@@ -67,6 +69,8 @@ export function PwaSetup() {
     setDeferred(null);
   };
 
+  // Admin has its own install button + manifest — never show the customer banner there.
+  if (pathname?.startsWith("/admin")) return null;
   if (!show || installed) return null;
 
   return (

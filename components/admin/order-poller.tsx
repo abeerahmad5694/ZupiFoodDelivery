@@ -70,10 +70,38 @@ export function OrderPoller({ children }: { children: React.ReactNode }) {
     return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", onVisible); };
   }, [soundOn, volume]);
 
+  // Subscribe this device to web-push so new orders alert even when the app is closed.
+  const subscribePush = async () => {
+    try {
+      if (!("serviceWorker" in navigator) || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      const reg = await navigator.serviceWorker.ready;
+      const keyRes = await fetch("/api/admin/push/key").then(r => r.json()).catch(() => null);
+      if (!keyRes || !keyRes.publicKey) return;
+      const u8 = Uint8Array.from(atob(keyRes.publicKey.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: u8.buffer as ArrayBuffer,
+      });
+      await fetch("/api/admin/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub.toJSON() }),
+      });
+    } catch {}
+  };
+
+  // If notifications are already granted, keep the device subscribed (idempotent).
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "granted") subscribePush();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const enableNotifications = async () => {
     try {
       const p = await Notification.requestPermission();
       setNotifPerm(p);
+      if (p === "granted") subscribePush();
     } catch {}
   };
 

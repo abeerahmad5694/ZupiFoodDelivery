@@ -125,3 +125,10 @@ export const admins = sqliteTable("admins", {
   mustChangePassword: integer("must_change_password").default(0),
   createdAt: text("created_at").notNull(),
 });
+
+export const pushSubscriptions = sqliteTable("push_subscriptions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  endpoint: text("endpoint").notNull().unique(),
+  subscriptionJson: text("subscription_json").notNull(),
+  createdAt: text("created_at").notNull(),
+});
