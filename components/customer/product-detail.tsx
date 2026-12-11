@@ -30,7 +30,7 @@ export function ProductDetail({ product }: { product: DetailData }) {
     setTimeout(() => router.push("/cart"), 600);
   };
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-32 pt-4 md:pb-10">
+    <div className="mx-auto max-w-3xl px-4 pb-48 pt-4 md:pb-10">
       <div className="overflow-hidden rounded-3xl bg-white shadow-sm border border-gray-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imgSrc(product.imageUrl, 900)} fetchPriority="high" decoding="async" alt={product.name} className="aspect-[16/9] w-full object-cover" />
@@ -84,7 +84,7 @@ export function ProductDetail({ product }: { product: DetailData }) {
           </div>
         </div>
       </div>
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-100 bg-white/95 backdrop-blur p-4 md:static md:mt-4 md:rounded-3xl md:border md:p-5">
+      <div className="fixed bottom-16 left-0 right-0 z-40 border-t border-gray-100 bg-white/95 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur p-4 md:static md:mt-4 md:rounded-3xl md:border md:p-5 md:shadow-none">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <div>
             <p className="text-xs text-gray-500">Total</p>

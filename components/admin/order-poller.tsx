@@ -8,7 +8,14 @@ export function OrderPoller({ children }: { children: React.ReactNode }) {
   const [soundOn, setSoundOn] = useState(true);
   const [volume, setVolume] = useState(0.7);
   const [audioReady, setAudioReady] = useState(false);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported"
+  );
+  const [notifDismissed, setNotifDismissed] = useState(false);
   const lastId = useRef<number | null>(null);
+  useEffect(() => {
+    try { if (localStorage.getItem("zupi_notif_dismissed") === "1") setNotifDismissed(true); } catch {}
+  }, []);
   const audioRef = useRef<AudioContext | null>(null);
 
   const playSound = () => {
@@ -30,7 +37,7 @@ export function OrderPoller({ children }: { children: React.ReactNode }) {
 
   const notify = (title: string, body: string) => {
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(title, { body }); } catch {}
+      try { new Notification(title, { body, tag: "zupi-new-order", icon: "/icons/icon-192.png" }); } catch {}
     }
   };
 
@@ -56,10 +63,19 @@ export function OrderPoller({ children }: { children: React.ReactNode }) {
         }
       } catch {}
     };
+    const onVisible = () => { if (document.visibilityState === "visible") poll(); };
+    document.addEventListener("visibilitychange", onVisible);
     poll();
     const t = setInterval(poll, 5000);
-    return () => { alive = false; clearInterval(t); };
+    return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", onVisible); };
   }, [soundOn, volume]);
+
+  const enableNotifications = async () => {
+    try {
+      const p = await Notification.requestPermission();
+      setNotifPerm(p);
+    } catch {}
+  };
 
   const enableSound = () => {
     try {
@@ -76,6 +92,18 @@ export function OrderPoller({ children }: { children: React.ReactNode }) {
       {alert && (
         <div className="sticky top-0 z-30 bg-brand-red px-4 py-3 text-center text-sm font-bold text-white shadow-lg">
           🔔 {alert}
+        </div>
+      )}
+      {notifPerm === "default" && !notifDismissed && (
+        <div className="flex flex-wrap items-center justify-center gap-2 border-b border-amber-100 bg-amber-50 px-4 py-2 text-center text-xs font-bold text-amber-900">
+          🔔 Get an instant browser alert the moment an order arrives.
+          <button onClick={enableNotifications} className="rounded-full bg-brand-ink px-3 py-1 text-[11px] font-black text-white">Enable notifications</button>
+          <button onClick={() => { setNotifDismissed(true); try { localStorage.setItem("zupi_notif_dismissed", "1"); } catch {} }} className="text-[11px] font-semibold text-amber-700 underline">Not now</button>
+        </div>
+      )}
+      {notifPerm === "denied" && (
+        <div className="px-4 py-1.5 text-center text-[11px] font-semibold text-gray-400">
+          Browser notifications are blocked — allow them in your browser&apos;s site settings to get new-order alerts.
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-white px-4 py-2 text-xs">

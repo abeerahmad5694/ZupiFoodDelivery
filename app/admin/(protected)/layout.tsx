@@ -29,7 +29,7 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
           ))}
         </div>
       </div>
-      <div className="hidden md:fixed md:inset-y-0 md:left-0 md:w-64 md:border-r md:border-gray-100 md:bg-white">
+      <div className="hidden md:fixed md:inset-y-0 md:left-0 md:block md:w-64 md:border-r md:border-gray-100 md:bg-white">
         <AdminSidebar />
       </div>
       <div className="md:pl-64">
